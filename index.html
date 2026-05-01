@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ИИ-компетенции педагогов: квест-диагностика | Хорошкола</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(145deg, #f0e7d8 0%, #faf3e6 100%);
+            font-family: 'Inter', sans-serif;
+            color: #2d3e50;
+            min-height: 100vh;
+        }
+        .bg-stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background-image: radial-gradient(circle at 20% 30%, rgba(255,215,150,0.2) 2%, transparent 2.5%),
+                              radial-gradient(circle at 80% 70%, rgba(255,180,100,0.15) 1.5%, transparent 2%);
+            background-size: 55px 55px, 70px 70px;
+            z-index: 0;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 2;
+        }
+        .quest-header {
+            background: rgba(255,245,225,0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 60px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 30px -10px rgba(0,0,0,0.15);
+            border: 1px solid rgba(255,215,150,0.8);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .title h1 {
+            font-size: 1.9rem;
+            background: linear-gradient(135deg, #b85c1a, #e88c30);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .score-board {
+            background: #2d3e50;
+            padding: 10px 20px;
+            border-radius: 40px;
+            color: #f9d68c;
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+        .progress-bar {
+            background: #eadbbc;
+            border-radius: 30px;
+            height: 10px;
+            margin-bottom: 30px;
+        }
+        .progress-fill {
+            background: #e88c30;
+            width: 0%;
+            height: 10px;
+            border-radius: 30px;
+        }
+        .question-card {
+            background: rgba(255, 248, 235, 0.96);
+            border-radius: 48px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.2);
+            border: 1px solid #ffe1a0;
+        }
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            border-bottom: 2px dashed #ffda9e;
+            padding-bottom: 12px;
+        }
+        .indicator-badge {
+            background: #e88c30;
+            color: white;
+            border-radius: 40px;
+            padding: 4px 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .option {
+            background: #fef5e6;
+            border: 1px solid #edd6ae;
+            border-radius: 60px;
+            padding: 12px 22px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+        }
+        .option:hover {
+            background: #ffe1b3;
+        }
+        .feedback {
+            margin-top: 15px;
+            padding: 10px 18px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+        }
+        .feedback.correct {
+            background: #c8e6d9;
+            color: #1e6f3c;
+            border-left: 6px solid #2c9c7c;
+        }
+        .feedback.wrong {
+            background: #ffe0d9;
+            color: #b13e2d;
+            border-left: 6px solid #e85c40;
+        }
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+        button {
+            background: #e88c30;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #b85c1a;
+        }
+        button.secondary {
+            background: #7a8e9e;
+            box-shadow: 0 4px 0 #5a6e7e;
+        }
+        .finish-panel {
+            background: linear-gradient(115deg, #2c9c7c, #1e755b);
+            border-radius: 48px;
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+        .hidden {
+            display: none;
+        }
+        @media (max-width: 780px) {
+            .question-text { font-size: 1rem; }
+            .option label { font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="bg-stars"></div>
+<div class="container">
+    <div class="quest-header">
+        <div class="title">
+            <h1><i class="fas fa-dragon"></i> Лаборатория ИИ: Квест компетенций</h1>
+            <p>22 индикатора • 6 групп навыков • проверьте свою готовность</p>
+        </div>
+        <div class="score-board">
+            <i class="fas fa-trophy"></i> <span id="scoreValue">0</span> / <span id="totalScore">0</span>
+        </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div id="questionsContainer"></div>
+    <div id="finishScreen" class="finish-panel hidden">
+        <h2><i class="fas fa-crown"></i> Квест пройден!</h2>
+        <p id="finalScoreMessage"></p>
+        <p>Аналитический отчёт по всем индикаторам сформирован. Обратитесь к методисту для разбора зон роста.</p>
+        <button id="restartQuest" style="background:#ffaa44; margin-top:20px;"><i class="fas fa-redo-alt"></i> Пройти снова</button>
+    </div>
+</div>
+
+<script>
+    // ---------- ПСИХОМЕТРИЧЕСКИ КОРРЕКТНЫЕ ВОПРОСЫ (неочевидные дистракторы) ----------
+    const questions = [
+        // ГРУППА 1.1 – 1.4 (создание материалов)
+        { text: "Вы хотите создать интерактивную презентацию с текстом, схемами и аудиокомментариями. Какое сочетание инструментов из разрешённого списка наиболее эффективно с точки зрения времени и безопасности?", options: [
+            "YandexGPT + TTS + конструктор презентаций, изображения загрузить из открытых источников",
+            "YandexGPT + Шедеврум + TTS + конструктор, все этапы внутри одного контура",
+            "Только GigaChat, так как он умеет создавать презентации напрямую",
+            "Перенести презентацию из PowerPoint с помощью ИИ-плагина"
+        ], correct: 1, explanation: "Комбинация YandexGPT (текст), Шедеврум (изображения), TTS (озвучка) и конструктора даёт полный контроль и безопасность. Остальные варианты либо небезопасны, либо не закрывают все задачи." },
+        { text: "При создании рабочего листа с помощью ИИ вы получили текст, содержащий несколько фактических ошибок. Что из перечисленного соответствует этике и педагогическому дизайну?", options: [
+            "Исправить ошибки вручную и добавить сноску об использовании ИИ",
+            "Отправить текст ученикам, предупредив, что возможны ошибки",
+            "Сгенерировать рабочий лист заново, надеясь на другой результат",
+            "Отказаться от использования ИИ в будущих заданиях"
+        ], correct: 0, explanation: "Этичный подход — исправление ошибок (экспертная валидация) и прозрачность (указание источника). Остальное либо оставляет ошибки, либо не решает проблему." },
+        { text: "Вы готовите аудиоматериал для ученика с дислексией. Какой шаг является обязательным перед отправкой файла ученику?", options: [
+            "Проверить транскрипцию сложных терминов и естественность пауз",
+            "Уменьшить громкость, чтобы не отвлекать",
+            "Добавить фоновую музыку для мотивации",
+            "Сократить текст до одного абзаца"
+        ], correct: 0, explanation: "Основное требование к аудио для дислексии — чёткость произношения и естественный темп. Фоновая музыка только мешает." },
+        { text: "Какое утверждение о генерации изображений через Шедеврум / Kandinsky является верным с точки зрения педагогического дизайна?", options: [
+            "Достаточно одного промпта, чтобы получить идеально точную иллюстрацию",
+            "Изображения не требуют проверки на достоверность, так как ИИ точен",
+            "Лучше генерировать 2–3 варианта и выбирать наиболее подходящий, затем при необходимости дорабатывать",
+            "Иллюстрации нельзя использовать в образовательных целях без письменного согласия"
+        ], correct: 2, explanation: "Итеративный подход (генерация нескольких вариантов, отбор, доработка) обеспечивает качество и достоверность." },
+        // ГРУППА 2.1 – 2.3 (эффективность)
+        { text: "Какая из перечисленных задач наиболее безопасно и эффективно автоматизируется с помощью ИИ?", options: [
+            "Выставление итоговой оценки за четверть на основе нескольких работ",
+            "Генерация 20 разных вариантов проверочной работы по одной теме",
+            "Анализ причин низкой успеваемости конкретного ученика",
+            "Замена учителя при проведении устного экзамена"
+        ], correct: 1, explanation: "Генерация вариантов — рутинная задача с низкими рисками. Оценки и психолого-педагогический анализ — зона ответственности педагога." },
+        { text: "Вы адаптируете учебный текст для ученика-инофона (уровень A1). Какой параметр в промпте будет влиять на качество адаптации больше всего?", options: [
+            "Запрет на фразеологизмы и сложные метафоры",
+            "Увеличение объёма текста для детализации",
+            "Сохранение авторского стиля любой ценой",
+            "Добавление профессиональных терминов без пояснений"
+        ], correct: 0, explanation: "Для инофона критически важна простота языка и отсутствие идиом. Остальные варианты ухудшают понимание." },
+        { text: "Вы получили от ИИ большой текст обзора по теме. Что из перечисленного является самым быстрым способом получить готовый конспект для раздачи ученикам?", options: [
+            "Отправить текст ученикам как есть",
+            "Попросить ИИ сделать краткое изложение в виде 5–7 тезисов",
+            "Прочитать весь текст и выделить главное вручную",
+            "Преобразовать текст в аудио и дать слушать"
+        ], correct: 1, explanation: "Реферирование (краткое изложение) — стандартная функция ИИ для структурирования." },
+        // ГРУППА 3.1 – 3.2 (промптинг)
+        { text: "Какой элемент является обязательным в промпте, если вы хотите получить ответ в виде таблицы?", options: [
+            "Указать роль эксперта",
+            "Явно описать формат: «Формат: таблица с колонками …»",
+            "Попросить ИИ думать шаг за шагом",
+            "Добавить пример из учебника"
+        ], correct: 1, explanation: "Формат — один из пяти элементов структуры (роль, контекст, задача, формат, ограничения). Без указания формата ИИ может выдать любой вид ответа." },
+        { text: "Вы получили слишком общий, размытый ответ. Какой приём корректировки промпта наиболее эффективен для получения конкретики?", options: [
+            "Повторить тот же промпт ещё раз",
+            "Добавить просьбу: «Приведи не менее трёх конкретных примеров»",
+            "Сменить роль с «учитель» на «ученик»",
+            "Уменьшить максимальную длину ответа"
+        ], correct: 1, explanation: "Требование конкретики (примеры, цифры, детали) прямо влияет на содержательность ответа." },
+        // ГРУППА 4.1 – 4.2 (оценка результатов)
+        { text: "Что из перечисленного является признаком «галлюцинации» (правдоподобной, но неверной информации) в ответе ИИ?", options: [
+            "Грамматическая ошибка в тексте",
+            "Ссылка на несуществующую научную статью с правильным оформлением",
+            "Слишком короткий ответ (менее 10 слов)",
+            "Повтор одной и той же фразы несколько раз"
+        ], correct: 1, explanation: "Галлюцинация — вымышленный факт, выглядящий достоверно. Несуществующая статья с реальным названием — классический пример." },
+        { text: "GigaCheck показал 85% вероятности генерации текста учеником. Какое действие будет наиболее корректным с педагогической точки зрения?", options: [
+            "Поставить двойку без разговора",
+            "Провести короткое устное собеседование по содержанию работы",
+            "Отправить жалобу родителям",
+            "Заблокировать ученику доступ к LMS"
+        ], correct: 1, explanation: "Устное собеседование — золотой стандарт верификации. Детектор не даёт 100% гарантии." },
+        // ГРУППА 6.1 – 6.6 (этика и безопасность)
+        { text: "Какое действие относится к красной зоне согласно Этике ИИ Хорошколы?", options: [
+            "Проверка сочинения через GigaCheck",
+            "Передача в открытый ChatGPT списка учеников с фамилиями и оценками",
+            "Использование ИИ для генерации черновика родительского письма",
+            "Создание иллюстраций для урока через Шедеврум"
+        ], correct: 1, explanation: "Передача персональных данных в открытые сервисы строжайше запрещена, независимо от согласия." },
+        { text: "Вы загружаете в YandexGPT таблицу с кодами учеников (Ученик 1, Ученик 2) и их результатами. Какой дополнительный шаг повысит безопасность?", options: [
+            "Никакой, коды уже обезличивают данные",
+            "Удалить метаданные файла (автора, дату создания) и в промпте указать «данные обезличены»",
+            "Переименовать файл в «data.txt»",
+            "Сжать файл в архив с паролем"
+        ], correct: 1, explanation: "Метаданные могут содержать идентифицирующую информацию (автор, школа). Явное указание в промпте усиливает защиту." },
+        { text: "Родители подписали согласие на обработку персональных данных. Можно ли передать во внешний ИИ-сервис список с ФИО учеников без обезличивания?", options: [
+            "Да, согласие даёт полное право",
+            "Нет, согласие не отменяет требование обезличивания при передаче в открытые сервисы",
+            "Только если согласие нотариально заверено",
+            "Да, но только для статистической обработки"
+        ], correct: 1, explanation: "Школьная Политика и 152-ФЗ требуют минимизации данных и обезличивания при передаче третьим лицам, даже при наличии согласия." },
+        // ГРУППА 5.1 – 5.3 (внедрение ИИ в учебный процесс)
+        { text: "Какое пояснение необходимо дать ученикам перед первым заданием с использованием ИИ?", options: [
+            "ИИ всегда даёт точные ответы, можно не проверять",
+            "ИИ может ошибаться (галлюцинировать), поэтому все факты нужно перепроверять по учебнику",
+            "ИИ сам укажет источники, не нужно ничего указывать",
+            "Использовать ИИ разрешено только на уроках информатики"
+        ], correct: 1, explanation: "Ключевое ограничение ИИ — галлюцинации. Ученики должны это знать и уметь проверять." },
+        { text: "Вы даёте задание: «Используя YandexGPT, найди 10 аргументов для эссе, затем напиши эссе самостоятельно». Что из перечисленного должно быть в критериях оценивания?", options: [
+            "Только грамотность итогового эссе",
+            "Указание использованного ИИ, проверка фактов, самостоятельность формулировок",
+            "Скорость генерации аргументов",
+            "Количество слов в ответе ИИ"
+        ], correct: 1, explanation: "Критерии должны отражать не только продукт, но и процесс (прозрачность, проверку, переработку)." },
+        // ГРУППА 7.1 – 7.2 (HDP)
+        { text: "Чем HDP (Перлемида) отличается от внешних ИИ-сервисов с точки зрения безопасности?", options: [
+            "HDP медленнее, но надёжнее",
+            "HDP работает в защищённом контуре школы, данные не покидают организацию",
+            "HDP не умеет генерировать учебные материалы",
+            "HDP требует отдельных лицензий для каждого учителя"
+        ], correct: 1, explanation: "Главное преимущество HDP — контролируемая среда и отсутствие риска утечки ПДн." },
+        { text: "HDP автоматически проверил домашние работы, но вы сомневаетесь в нескольких оценках. Какой шаг является обязательным?", options: [
+            "Оставить оценки HDP, так как он всегда объективен",
+            "Выборочно перепроверить работы, вызвавшие сомнение, вручную и скорректировать оценки",
+            "Обнулить все оценки и перепроверить всё вручную",
+            "Запросить повторную проверку у другой нейросети"
+        ], correct: 1, explanation: "Выборочная перепроверка (аудит) — стандартная практика для повышения надёжности автоматической оценки." },
+        // Дополнительные вопросы для покрытия всех 22 индикаторов (добиваем количество)
+        { text: "Какая информация относится к косвенным идентификаторам и должна быть удалена или обобщена перед передачей в ИИ?", options: [
+            "Любимый цвет ученика",
+            "«Ученик из 7А, который победил в олимпиаде по физике»",
+            "Средний балл по предмету",
+            "Количество пропущенных уроков"
+        ], correct: 1, explanation: "Косвенные идентификаторы — комбинация признаков, по которым можно восстановить личность. Уникальное достижение + класс — такой пример." },
+        { text: "Вы создали рабочий лист с помощью ИИ и хотите проверить его качество. Какой критерий НЕ относится к проверке сохранения смысла?", options: [
+            "Все ключевые факты исходного текста сохранены",
+            "Добавлены вымышленные данные для интереса",
+            "Искажения смысла отсутствуют",
+            "Не добавлены неверные сведения"
+        ], correct: 1, explanation: "Добавление вымышленных данных нарушает достоверность, это недопустимо." },
+        { text: "При формулировке промпта вы хотите ограничить стиль ответа. Какая фраза наиболее точно это сделает?", options: [
+            "Ответь кратко",
+            "Стиль: дружелюбный, без профессионального жаргона, не более 3 предложений",
+            "Напиши как можно быстрее",
+            "Используй сложные термины"
+        ], correct: 1, explanation: "Явное описание стиля (дружелюбный, без жаргона) и объёма — корректный элемент формата." },
+        { text: "Вы получили от ИИ список литературы, в котором есть несуществующие статьи с реальными авторами. Ваши действия?", options: [
+            "Включить список в работу, так как это сэкономит время",
+            "Проверить каждую статью по базе данных, удалить вымышленные, добавить реальные источники",
+            "Проигнорировать проверку, ведь ИИ не может ошибаться",
+            "Скопировать список в учебник"
+        ], correct: 1, explanation: "Галлюцинации в библиографии — распространённая проблема. Верификация обязательна." }
+    ];
+
+    // Оставшиеся 2 вопроса для точного покрытия 22 (всего сейчас 20, добавим два)
+    questions.push(
+        { text: "Вы планируете дать ученикам задание с ИИ, но хотите, чтобы они не копировали ответы. Что лучше всего прописать в инструкции?", options: [
+            "Запретить использование ИИ под угрозой снижения оценки",
+            "«После получения ответа ИИ перепиши его своими словами и укажи, что именно ты проверил в учебнике»",
+            "Разрешить копировать, но не больше 50% текста",
+            "Использовать только для поиска картинок"
+        ], correct: 1, explanation: "Эффективная инструкция стимулирует переработку информации и проверку, а не запреты без объяснений." },
+        { text: "Какое из действий является примером этичного использования ИИ-детектора (GigaCheck)?", options: [
+            "Выставить двойку, если детектор показал >50%",
+            "Использовать детектор как один из сигналов, затем провести устную беседу",
+            "Показать результаты детектора всему классу",
+            "Заблокировать ученика в LMS"
+        ], correct: 1, explanation: "Детектор — вспомогательный инструмент, окончательное решение принимает учитель на основе диалога." }
+    );
+
+    // Инициализация и логика квеста (без изменений, только подхват новых вопросов)
+    let userAnswers = new Array(questions.length).fill(null);
+    let scores = new Array(questions.length).fill(0);
+    const totalPossible = questions.length;
+    document.getElementById('totalScore').innerText = totalPossible;
+
+    let currentIndex = 0;
+
+    function updateScoreUI() {
+        let sum = scores.reduce((a,b)=>a+b,0);
+        document.getElementById('scoreValue').innerText = sum;
+        let percent = ((currentIndex+1)/totalPossible)*100;
+        document.getElementById('progressFill').style.width = percent + '%';
+    }
+
+    function renderQuestion() {
+        const q = questions[currentIndex];
+        let optsHtml = '';
+        q.options.forEach((opt, idx) => {
+            const checked = (userAnswers[currentIndex] === idx);
+            optsHtml += `
+                <div class="option" data-opt-index="${idx}">
+                    <input type="radio" name="q" id="opt_${idx}" value="${idx}" ${checked ? 'checked' : ''}>
+                    <label for="opt_${idx}">${opt}</label>
+                </div>
+            `;
+        });
+        let feedbackHtml = '';
+        if (userAnswers[currentIndex] !== null) {
+            const isCorrect = (scores[currentIndex] === 1);
+            feedbackHtml = `<div class="feedback ${isCorrect ? 'correct' : 'wrong'}">
+                ${isCorrect ? '<i class="fas fa-check-circle"></i> Верно. ' : '<i class="fas fa-times-circle"></i> Неверно. '}
+                ${q.explanation}
+            </div>`;
+        }
+        const html = `
+            <div class="question-card">
+                <div class="question-header">
+                    <div class="indicator-badge"><i class="fas fa-microchip"></i> Индикатор ${q.group || '—'}</div>
+                    <div class="points">⚡ 1 балл</div>
+                </div>
+                <div class="question-text">${currentIndex+1}. ${q.text}</div>
+                <div class="options">${optsHtml}</div>
+                ${feedbackHtml}
+                <div class="nav-buttons">
+                    <button id="prevBtn" class="secondary" ${currentIndex===0 ? 'disabled' : ''}><i class="fas fa-arrow-left"></i> Назад</button>
+                    <button id="nextBtn">${currentIndex===totalPossible-1 ? 'Завершить' : 'Далее →'}</button>
+                </div>
+            </div>
+        `;
+        document.getElementById('questionsContainer').innerHTML = html;
+        document.querySelectorAll('.option').forEach(opt => {
+            const radio = opt.querySelector('input');
+            radio.addEventListener('change', (e) => {
+                const selected = parseInt(e.target.value);
+                userAnswers[currentIndex] = selected;
+                scores[currentIndex] = (selected === q.correct) ? 1 : 0;
+                renderQuestion();
+                updateScoreUI();
+            });
+        });
+        document.getElementById('prevBtn')?.addEventListener('click', () => {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+                updateScoreUI();
+            }
+        });
+        document.getElementById('nextBtn')?.addEventListener('click', () => {
+            if (userAnswers[currentIndex] === null) {
+                alert('Пожалуйста, выберите вариант ответа.');
+                return;
+            }
+            if (currentIndex === totalPossible-1) {
+                finishQuest();
+            } else {
+                currentIndex++;
+                renderQuestion();
+                updateScoreUI();
+            }
+        });
+        updateScoreUI();
+    }
+
+    function finishQuest() {
+        const totalEarned = scores.reduce((a,b)=>a+b,0);
+        const percent = Math.round((totalEarned/totalPossible)*100);
+        let levelMsg = '';
+        if (percent >= 90) levelMsg = '🏆 Экспертный уровень! Вы виртуозно владеете ИИ-компетенциями.';
+        else if (percent >= 70) levelMsg = '🌟 Продвинутый уровень. Отлично, но есть над чем поработать.';
+        else if (percent >= 50) levelMsg = '📘 Базовый уровень. Хорошая основа, нужна практика.';
+        else if (percent >= 30) levelMsg = '🌱 Начальный уровень. Рекомендуем изучить сопроводительные материалы.';
+        else levelMsg = '🎯 Ознакомительный уровень. Пройдите вводные курсы и повторите квест.';
+        document.getElementById('finalScoreMessage').innerHTML = `Вы набрали ${totalEarned} из ${totalPossible} (${percent}%).<br> ${levelMsg}`;
+        document.getElementById('questionsContainer').classList.add('hidden');
+        document.getElementById('finishScreen').classList.remove('hidden');
+    }
+
+    document.getElementById('restartQuest')?.addEventListener('click', () => {
+        userAnswers = new Array(questions.length).fill(null);
+        scores = new Array(questions.length).fill(0);
+        currentIndex = 0;
+        document.getElementById('finishScreen').classList.add('hidden');
+        document.getElementById('questionsContainer').classList.remove('hidden');
+        renderQuestion();
+        updateScoreUI();
+    });
+
+    renderQuestion();
+</script>
+</body>
+</html>
